@@ -61,14 +61,24 @@ That's it. It now runs every 15 minutes on its own. (GitHub can delay scheduled 
 
 ## Run it locally (optional)
 
+First time only, create a virtual environment and install the packages
+(newer Debian/Ubuntu block system-wide `pip install`):
+
 ```bash
-pip install -r requirements.txt
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt pytest
+```
+
+Every time, in a new terminal (the prompt shows `(.venv)` when it's active):
+
+```bash
+source .venv/bin/activate
 export TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=... GOOGLE_SHEET_ID=...
 export GOOGLE_SERVICE_ACCOUNT_JSON="$(cat key.json)"
 python -m rent_watcher.main
 python -m pytest -q   # tests
 ```
-source .venv/bin/activate
 
 Without the environment variables it still runs. It prints what it would send and doesn't send anything.
 

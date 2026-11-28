@@ -130,3 +130,10 @@ def test_description_overrides_field_and_final_filters():
 
     l = _l("House Malabe", "Close to SLIIT, newly built")  # beds unknown -> still alert
     assert l.bedrooms is None and ikman.final_filters_ok(l)
+
+
+def test_sinhala_page_decoding():
+    raw = wrap({"x": "කාමර 2ක් සහිත නිවසක්, වාහන නැවැත්වීමට ඉඩ"}).encode("utf-8")
+    data = ikman.extract_initial_data(ikman.decode_page(raw))
+    assert ikman.bedrooms_from_text(data["x"]) == 2
+    assert ikman.parking_status(data["x"]) is True

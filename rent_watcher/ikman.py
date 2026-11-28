@@ -51,6 +51,12 @@ class Listing:
 
 # ---------- parsing helpers (pure functions, unit tested) ----------
 
+def decode_page(raw: bytes) -> str:
+    """ikman sends 'text/html' with no charset, so requests guesses Latin-1 and
+    mangles Sinhala. The pages are UTF-8 - decode them as such."""
+    return raw.decode("utf-8", errors="replace")
+
+
 def extract_initial_data(html: str) -> dict:
     m = _INITIAL_DATA_RE.search(html)
     if not m:
@@ -248,7 +254,7 @@ class IkmanClient:
         time.sleep(config.REQUEST_DELAY_SECONDS)
         r = self.s.get(url, timeout=(10, 20))
         r.raise_for_status()
-        return extract_initial_data(r.text)
+        return extract_initial_data(decode_page(r.content))
 
     def search(self, pages: int = 1, deadline: float | None = None) -> list[Listing]:
         found: dict[str, Listing] = {}
