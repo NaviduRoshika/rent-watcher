@@ -99,4 +99,9 @@ EXTRA_FLAGS = {
 REQUEST_DELAY_SECONDS = 2.5
 
 # How many result pages per search on the very first run (later runs check page 1 only)
-FIRST_RUN_PAGES = 3
+FIRST_RUN_PAGES = 2
+
+# Per-run limits so a run always finishes well inside GitHub's job timeout.
+# Ads not opened in time are kept as "pending" and handled in the next run.
+RUN_TIME_BUDGET_SECONDS = 6 * 60
+MAX_DETAILS_PER_RUN = 100

@@ -246,20 +246,31 @@ class IkmanClient:
 
     def _get_data(self, url: str) -> dict:
         time.sleep(config.REQUEST_DELAY_SECONDS)
-        r = self.s.get(url, timeout=30)
+        r = self.s.get(url, timeout=(10, 20))
         r.raise_for_status()
         return extract_initial_data(r.text)
 
-    def search(self, pages: int = 1) -> list[Listing]:
+    def search(self, pages: int = 1, deadline: float | None = None) -> list[Listing]:
         found: dict[str, Listing] = {}
+        failures_in_a_row = 0
         for search in config.IKMAN_SEARCHES:
             for loc in config.IKMAN_LOCATIONS:
                 for page in range(1, pages + 1):
+                    if deadline and time.monotonic() > deadline:
+                        print("[warn] time budget reached during search")
+                        return list(found.values())
                     url = search_url(loc, search["category"], search["item_types"], page)
                     try:
                         items = parse_serp(self._get_data(url), search["label"])
+                        failures_in_a_row = 0
+                        print(f"[ok] {search['label']:5} {loc:13} p{page}: {len(items)} ads")
                     except Exception as e:  # one bad page shouldn't kill the run
                         print(f"[warn] {url}: {e}")
+                        failures_in_a_row += 1
+                        if failures_in_a_row >= 4:
+                            print("[error] 4 failures in a row - site is probably blocking "
+                                  "this server; stopping")
+                            return list(found.values())
                         break
                     for it in items:
                         found.setdefault(it.id, it)

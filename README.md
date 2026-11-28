@@ -21,7 +21,7 @@ Current filters (change them in `rent_watcher/config.py`):
 3. For each new ad that's left, it opens the ad page and reads the description. That gives it the bedroom count, parking, deal-breakers, extras and area, plus the phone number and posting time. In the GitHub Actions log, each `[skip] ...` line says why an ad was dropped.
 4. Each match goes to Telegram and gets a new row in the Sheet. The Sheet has a **Status** column for you to fill in as you go: called, viewing, rejected.
 
-The first run doesn't send you dozens of messages. It puts the current matching listings in the Sheet and sends one "I'm running" message. After that you get one message per new listing.
+The first run doesn't send you dozens of messages. There are a lot of existing ads, so it works through them over the first few runs (about 100 per run). It sends one "started" message, logs those listings to the Sheet, then sends one summary when it's done. After that you get one message per new listing. Each run stops itself after about 6 minutes so it never hits GitHub's time limit; any ads it didn't get to are picked up next run.
 
 ---
 
@@ -68,6 +68,7 @@ export GOOGLE_SERVICE_ACCOUNT_JSON="$(cat key.json)"
 python -m rent_watcher.main
 python -m pytest -q   # tests
 ```
+source .venv/bin/activate
 
 Without the environment variables it still runs. It prints what it would send and doesn't send anything.
 
